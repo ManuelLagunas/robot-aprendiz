@@ -1,0 +1,154 @@
+---
+title: "Robot aprendiz con errores planeados para aprender a depurar en primaria baja"
+subtitle: "Propuesta de tesis · Maestría en Sistemas Computacionales"
+lang: es
+bibliography: referencias.bib
+csl: apa.csl
+---
+
+**Manuel Alejandro Lagunas Aragón**  
+Tecnológico Nacional de México / Instituto Tecnológico de Apizaco, Tlaxcala, México
+
+**Comité de tesis:** Dra. Yesenia Nohemí González Meneses (directora) · Mtro. Eduardo Sánchez Lucero (codirector) · Dra. Blanca Estela Pedroza Méndez (tutora) · Dr. José Crispín Hernández Hernández (revisor)
+
+**Línea de investigación:** Investigación, desarrollo y aplicación de tecnologías inteligentes · **Pronaces:** Educación
+
+::: {.callout-note appearance="simple"}
+Esta página resume, capítulo por capítulo, la propuesta de tesis. La propuesta completa está disponible a solicitud del autor.
+:::
+
+## La propuesta en un vistazo
+
+Los robots que hoy se usan para enseñar programación en los primeros grados de primaria obedecen al niño al pie de la letra: si el programa falla, el error siempre es del niño. Esta propuesta invierte la relación. El niño, de 1.º a 3.º de primaria, se convierte en maestro de un robot aprendiz (Reachy Mini) al que enseña con tarjetas, y el robot se equivoca a propósito en algunos programas para que el niño encuentre y corrija el error, es decir, para que **depure** (localice y corrija errores en un programa). La tesis tiene un aporte doble: un sistema autónomo que inserta errores planeados y detecta la corrección, y evidencia sobre si esos errores mejoran la depuración frente al mismo robot sin errores.
+
+![Esquema del problema de investigación](figuras/fig-esquema-problema.png){fig-alt="Esquema en tres niveles. Arriba, la propuesta: el docente da una mini-lección; el niño enseña con tarjetas, el robot ejecuta con un error planeado, el niño lo detecta y corrige, y el robot aprende lo corregido; el ciclo se repite. En medio, el sistema computacional en Reachy Mini con cinco módulos: registro, visión de tarjetas, catálogo de errores, detección de la corrección y regla de apoyo. Abajo, la evaluación pedagógica y la evaluación técnica."}
+
+*Nota.* Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.
+
+
+## 1. Planteamiento del problema
+
+Los robots sociales ya llegan al aula como tutores, asistentes, pares o aprendices. Una revisión de 101 artículos encontró ganancias cognitivas y afectivas con robots en educación [@belpaemeSocialRobotsEducation2018, pp. 1, 3–4], y un metaanálisis reciente encontró que el robot funciona mejor como co-docente (*d* = 0.88) que como sustituto del profesor (*d* = −0.06) [@dewinterSocialRobotsMetaanalysis2026, p. 5]. Sin embargo, solo el 9 % de los trabajos revisados por @belpaemeSocialRobotsEducation2018 [p. 6] daban al robot el papel de par o novato.
+
+Por otro lado, enseñar ayuda a aprender, sobre todo cuando el aprendiz obliga al tutor a revisar lo que sabe [@roscoeUnderstandingTutorLearning2007, p. 560]. De ahí surgieron los agentes y robots enseñables, y el **efecto protegido**: los alumnos se esfuerzan más por aprender para su agente que para sí mismos [@chaseTeachableAgentsProtege2009, p. 334]. Con niños de 6 a 9 años ya hay robots aprendices que se equivocan a propósito en la escritura y la lectura [@hoodWhenChildrenTeach2015, pp. 83–84; @chandraChildrenTeachHandwriting2020].
+
+En la enseñanza temprana de la programación, en cambio, el robot es una máquina que obedece y no se equivoca por iniciativa propia, así que el niño solo depura sus propios errores. Son dos líneas de investigación que casi no se han cruzado y, hasta donde alcanzó la revisión del autor, no hay estudios sobre niños de 6 a 9 años que enseñen programación a un robot que se equivoca *ex profeso*.
+
+![Cómo se construye el planteamiento: dos líneas de investigación y el cruce que falta](figuras/fig-arbol-argumento.png){fig-alt="Diagrama en forma de árbol evolutivo, con un eje de tiempo no a escala a la izquierda (siglo I y 1980, 2005 a 2025, hoy) y un icono en cada caja. Abajo, el contexto: el problema en el aula (párrafo 1) y los robots sociales en el aula (párrafo 2). Encima, dos ancestros comunes: aprender enseñando (párrafo 3), del que salen los robots aprendices (párrafo 4) y los agentes enseñables (párrafo 5), con el rasgo de que el aprendiz se equivoca; y el construccionismo (párrafo 6), del que sale el pensamiento computacional temprano, con el rasgo de que el robot solo obedece. Arriba, unidas por líneas punteadas, la propuesta del párrafo 7: un robot aprendiz con errores planeados al que niños de 1.º a 3.º enseñan programación, el cruce sin estudios en las bases revisadas."}
+
+*Nota.* Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.
+
+
+## 2. Objetivos
+
+**Objetivo general.** Desarrollar un robot aprendiz sobre Reachy Mini, al que alumnos de 1.º a 3.º de primaria enseñan lógica de programación con tarjetas tangibles, capaz de cometer errores planeados y de detectar cuándo lo corrigen, y evaluar su desempeño técnico y el efecto de esos errores en la depuración frente al mismo robot sin errores.
+
+**Objetivos específicos, en resumen:**
+
+1. **Diseñar** las tarjetas, el catálogo de errores planeados (omitir, agregar o invertir un paso), la regla de apoyo y la tarea de depuración en papel.
+2. **Implementar** el sistema para Reachy Mini: reconocimiento de tarjetas por visión, inserción de errores, ejecución en pantalla, detección de la corrección y registro de eventos.
+3. **Evaluar** el desempeño técnico del sistema en laboratorio y en el aula, frente a un criterio de aceptación.
+4. **Comparar** la depuración de los alumnos al cierre de cada sesión entre la condición con errores y la condición sin errores.
+5. **Comparar**, de manera exploratoria, el compromiso de los alumnos entre condiciones y describir las señales de frustración.
+
+## 3. Preguntas e hipótesis
+
+- **P1 (técnica).** ¿Con qué precisión reconoce el sistema las tarjetas y detecta las correcciones, cómo funciona la regla de apoyo y qué tan robusto es? Se juzga contra un criterio de aceptación, sin hipótesis.
+- **P2 (principal).** ¿Difiere el desempeño en la tarea de depuración al cierre de la sesión cuando los alumnos enseñan a un robot que se equivoca a propósito y cuando le enseñan al mismo robot sin errores?
+  - **H₁:** el puntaje es mayor después de la condición con errores (*μ*<sub>D</sub> > 0). Es la única hipótesis confirmatoria.
+- **P3 (exploratoria).** ¿Difiere el compromiso de los alumnos durante la interacción entre ambas condiciones?
+  - **H₂:** la aceptación del reto opcional al final de la sesión es mayor después de la condición con errores.
+
+## 4. Justificación
+
+La investigación sobre aprender enseñando se ha hecho sobre todo con estudiantes mayores, y los estudios de campo con robots en primaria suelen trabajar con niños de 10 a 12 años [@wooUseSocialRobots2021, p. 6]. Esta propuesta se ocupa de niños más pequeños y aísla un solo mecanismo, el **error del aprendiz**: no compara enseñar contra no enseñar, sino enseñar a un robot que se equivoca contra enseñar al mismo robot sin errores. Además:
+
+- Los niños enseñan con **tarjetas tangibles**, para no depender del reconocimiento de voz ni de la lectura fluida.
+- El robot **no sustituye al docente**: una mini-lección precede la sesión con el robot.
+- El sistema es **autónomo**, no teleoperado, y sus registros permiten auditar su funcionamiento.
+- Se diseña una **tarea de depuración propia**, porque una prueba estandarizada para estas edades mostró efecto techo en depuración: el 87 % acertó desde el inicio [@relkinLearningCodeAcquisition2021, p. 9].
+- El proyecto es **viable** en los plazos de la maestría: usa una plataforma comercial, errores fijos y una regla de apoyo sencilla.
+
+![Argumentos que justifican la investigación](figuras/fig-justificacion.png){fig-alt="Infografía con seis tarjetas y una banda inferior. 1, conveniencia: vacío de edad en aprender enseñando, estudiado sobre todo con tutores mayores. 2, conveniencia: vacío de edad y de rol en la robótica social; estudios con niños de 10 a 12 años, robot aprendiz solo en lectura y escritura y, en México, robot instructor con alumnos de 3.º a 6.º. 3, valor teórico: el error del aprendiz como variable comparada. 4, implicaciones prácticas: tarjetas tangibles, robot físico, mini-lección del docente y errores fijos con regla sencilla. 5, aporte computacional: visión de tarjetas, catálogo de errores, detección de la corrección y registro para evaluación técnica. 6, viabilidad: plataforma comercial, conceptos acotados, diseño intrasujeto breve y plan con los docentes. Banda inferior: vacío que se atiende, niños de 6 a 9 años que enseñan lógica de programación a un robot que se equivoca a propósito."}
+
+*Nota.* Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.
+
+
+## 5. Impacto
+
+- **Científico:** evidencia sobre el efecto de los errores planeados en la depuración. El resultado vale aunque la hipótesis no se sostenga, porque indicaría que a estas edades los errores necesitan otro apoyo o que el efecto es demasiado pequeño para detectarlo con esta muestra.
+- **Tecnológico:** un sistema modular para Reachy Mini, cuyo software es de código abierto [@wolfReachyMini2025], con el catálogo de errores y el diseño de las tarjetas en un repositorio público.
+- **Educativo:** los niños practican la depuración desde el rol de maestros, en ambas condiciones gracias al diseño intrasujeto.
+
+## 6. Estado del arte
+
+La revisión, narrativa y con búsquedas documentadas, abarcó cuatro ejes: robots aprendices con niños, errores del robot, aprender enseñando programación, y depuración en primaria baja. Tres acuerdos destacan: los niños de 6 a 9 años pueden ser tutores de un robot y corregir sus errores en lectura y escritura; los errores del robot se diseñan para imitar los errores reales de los niños; y la depuración puede enseñarse desde preescolar. También hay tensiones: en un estudio, los errores del robot se asociaron con más enseñanza y más aprendizaje [@bowman-smithTeachingSocialRobots2025, pp. 7–8], pero en otro resultaron neutros [@ceranicItsLeviOsaNot2025, p. 144]. Con agentes en programación, la evidencia viene casi solo de universitarios, y con ChatGPT como aprendiz la corrección de errores apenas mejoró, probablemente porque el modelo tiende a producir código correcto [@chenLearningbyteachingChatGPTEffect2024, pp. 1, 9].
+
+**El vacío:** en las bases revisadas, ningún estudio reúne robot aprendiz, errores planeados y programación con niños de primaria baja. Hay además vacíos de método: pruebas de depuración con efecto techo, sesiones únicas, robots teleoperados y baja potencia estadística.
+
+![Estudios revisados según los tres temas que reúnen](figuras/fig-vacio-estado-arte.png){fig-alt="Diagrama de tres conjuntos: robot o agente aprendiz, errores del robot, y programación o pensamiento computacional. En la intersección de robot aprendiz y errores están Tanaka y Matsuzoe, Hood, Yadollahi, Chandra, Ceranic y Bowman-Smith, en lectura, escritura y otros dominios. En robot aprendiz y programación están Jin, Chen 2024 y Gordon, sin errores planeados. En errores y programación está Stower y Kappas, con un robot que no es aprendiz. Solo en programación están los estudios de depuración, incluidos los de la región. La intersección de los tres temas solo contiene esta propuesta, con niños de 6 a 9 años."}
+
+*Nota.* Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.
+
+
+## 7. Marco teórico
+
+La propuesta se apoya en cinco ideas:
+
+- **Aprender enseñando:** el beneficio crece de prepararse a explicar y de explicar a interactuar con el aprendiz [@barghCognitiveBenefitsTeaching1980, p. 594].
+- **Retroalimentación recursiva:** el aprendiz actúa solo con lo que se le enseñó, así que su desempeño refleja la enseñanza [@okitaLearningTeachingHuman2013, p. 376]. En la propuesta, el robot ejecuta el programa frente al niño.
+- **Efecto protegido:** la culpa del error se comparte con el agente, lo que funciona como amortiguador del ego [@chaseTeachableAgentsProtege2009, p. 349].
+- **Aprender de los errores:** equivocarse y recibir retroalimentación correctiva mejora el recuerdo [@metcalfeLearningErrors2017, p. 468], y observar o criticar los errores de otros también puede preparar el aprendizaje [@kapurExaminingProductiveFailure2016].
+- **Depuración:** averiguar dónde está el error y cómo corregirlo [@mccauleyDebuggingReviewLiterature2008, p. 68]. Los errores faltantes, sobrantes y mal colocados sustentan el catálogo de errores del robot: omitir, agregar e invertir un paso.
+
+El error del robot se interpreta como un **ejemplo erróneo que el niño evalúa** durante la práctica, después de la mini-lección.
+
+![Ubicación del error del robot frente a tres líneas de investigación sobre el aprendizaje a partir de errores](figuras/fig-ubicacion-error.png){fig-alt="Tabla visual con cuatro columnas: fracaso productivo (Kapur, 2016), fracaso vicario (Hartmann et al., 2022), ejemplos erróneos (Adams et al., 2014) y, resaltado, el error del robot de esta propuesta. Cuatro filas comparan quién se equivoca, cuándo, qué hace el niño y qué diseño es. El error del robot lo comete el robot aprendiz, después de la mini-lección; el niño lo detecta y lo corrige, en un diseño de éxito productivo con un ejemplo erróneo. Coincide con el fracaso vicario en que el error es ajeno y con los ejemplos erróneos en las cuatro filas. Una banda inferior contrasta la advertencia de Metcalfe (2017, p. 471), en la que un error presentado por otro y estudiado como respuesta perjudica el recuerdo, con esta propuesta, en la que el niño compara el error con lo que quería enseñar, lo rechaza y lo corrige."}
+
+*Nota.* Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.
+
+
+## 8. Metodología
+
+El trabajo sigue la **ciencia del diseño** [@peffersDesignScienceResearch2007]: construir el artefacto, el robot aprendiz, y evaluarlo en dos frentes, técnico y con alumnos.
+
+- **Paso 1, diseño pedagógico:** tarjetas con flechas, cuatro retos, catálogo de errores, regla de apoyo y cuatro formas paralelas de la tarea en papel.
+- **Paso 2, desarrollo del sistema:** seis módulos (visión, gestor de la interacción, inserción de errores, ejecución en pantalla, detección de la corrección y registro), en 12 ciclos de dos semanas inspirados en Scrum. El sistema se congela el 27 de agosto de 2027.
+- **Paso 3, evaluación técnica:** al menos 95 % de lectura y detección correctas en laboratorio y 90 % en el aula, sin sesiones interrumpidas por fallas.
+- **Paso 4, estudio con alumnos:** entre 25 y 35 niños de 1.º a 3.º, en un diseño **intrasujeto contrabalanceado**: cada niño vive las dos condiciones en cuatro sesiones individuales, en orden ESSE o SEES asignado al azar. Al cierre de cada sesión resuelve una tarea de depuración en papel (0 a 8 puntos), calificada a ciegas.
+- **Paso 5, análisis:** prueba *t* para muestras relacionadas (una cola, α = .05), con Wilcoxon y un modelo mixto como comprobaciones. Con 25 a 35 alumnos, el diseño detecta efectos de *d*<sub>z</sub> = 0.51 a 0.43 o mayores.
+
+**Ética:** consentimiento de las familias y asentimiento de cada niño en cada sesión; las sesiones las conduce un asistente con guion; el sistema no guarda imágenes de los niños, solo eventos con un código anónimo; al final se explica a los niños que el robot se equivocaba a propósito.
+
+![Pasos de la metodología según el proceso de investigación en ciencia del diseño](figuras/fig-metodologia.png){fig-alt="Diagrama del proceso de investigación en ciencia del diseño. Arriba, seis actividades: problema, objetivos, diseño y desarrollo, demostración, evaluación y comunicación. Debajo, los pasos de la tesis: los capítulos 1 a 3 cubren el problema y los objetivos; el Paso 1, diseño pedagógico (OE1), y el Paso 2, desarrollo del sistema en ciclos de trabajo (OE2), corresponden a diseño y desarrollo; los pilotos de la tarea en papel (mayo a junio de 2027) y del sistema (septiembre de 2027) son la demostración; el Paso 3, evaluación técnica con criterio de aceptación (OE3, P1), y los Pasos 4 y 5, estudio con alumnos ESSE y SEES y análisis (OE4 y OE5), son la evaluación; la tesis es la comunicación. Flechas punteadas indican que, si los pilotos o la evaluación técnica fallan, se regresa al diseño y desarrollo. Se marca el congelado del sistema el 27 de agosto de 2027."}
+
+*Nota.* Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.
+
+
+![Secuencias de condiciones por niño y estructura de cada sesión](figuras/fig-sesiones.png){fig-alt="Diagrama en dos partes. Arriba, dos filas con cuatro semanas: el grupo 1 sigue la secuencia con errores, sin errores, sin errores, con errores; el grupo 2, sin errores, con errores, con errores, sin errores. Cada niño se asigna al azar a una secuencia, estratificando por grado, y cada condición aparece dos veces por niño. Abajo, una barra con la estructura de una sesión de 25 minutos o menos: mini-lección grupal del docente de unos 5 minutos, interacción individual con el robot de unos 15 minutos, tarea de depuración en papel de unos 5 minutos y reto opcional de hasta 2 minutos."}
+
+*Nota.* Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.
+
+
+## 9. Cronograma
+
+El trabajo va de noviembre de 2026 a mayo de 2028. Los hitos principales son: propuesta entregada (11 de diciembre de 2026), sistema congelado (27 de agosto de 2027), cuatro sesiones con alumnos (octubre de 2027), borrador completo a la directora (3 de marzo de 2028) y tesis lista (30 de abril de 2028).
+
+![Cronograma de la tesis, de noviembre de 2026 a mayo de 2028](figuras/cronograma-completo.png){fig-alt="Diagrama de Gantt con las fases de la tesis: propuesta, preparación, desarrollo, intervención, análisis, escritura, y estancia y artículos, de noviembre de 2026 a mayo de 2028."}
+
+*Nota.* Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.
+
+## Contacto
+
+| | Correo |
+|---|---|
+| Manuel Alejandro Lagunas Aragón (autor) | m26370008@apizaco.tecnm.mx |
+| Dra. Yesenia Nohemí González Meneses (directora) | yesenia.gm@apizaco.tecnm.mx |
+| Mtro. Eduardo Sánchez Lucero (codirector) | eduardo.sl@apizaco.tecnm.mx |
+| Dra. Blanca Estela Pedroza Méndez (tutora) | blanca.pm@apizaco.tecnm.mx |
+| Dr. José Crispín Hernández Hernández (revisor) | crispin.hh@apizaco.tecnm.mx |
+
+## Referencias
+
+::: {#refs}
+:::

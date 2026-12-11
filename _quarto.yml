@@ -1,0 +1,15 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Robot aprendiz"
+
+lang: es
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "Contenido"
+    fig-cap-location: top
