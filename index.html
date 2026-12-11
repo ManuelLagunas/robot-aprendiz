@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Robot aprendiz con errores planeados para aprender a depurar en primaria baja – Robot aprendiz</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-search-results"></div>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#la-propuesta-en-un-vistazo" id="toc-la-propuesta-en-un-vistazo" class="nav-link active" data-scroll-target="#la-propuesta-en-un-vistazo">La propuesta en un vistazo</a></li>
+  <li><a href="#planteamiento-del-problema" id="toc-planteamiento-del-problema" class="nav-link" data-scroll-target="#planteamiento-del-problema">1. Planteamiento del problema</a></li>
+  <li><a href="#objetivos" id="toc-objetivos" class="nav-link" data-scroll-target="#objetivos">2. Objetivos</a></li>
+  <li><a href="#preguntas-e-hipótesis" id="toc-preguntas-e-hipótesis" class="nav-link" data-scroll-target="#preguntas-e-hipótesis">3. Preguntas e hipótesis</a></li>
+  <li><a href="#justificación" id="toc-justificación" class="nav-link" data-scroll-target="#justificación">4. Justificación</a></li>
+  <li><a href="#impacto" id="toc-impacto" class="nav-link" data-scroll-target="#impacto">5. Impacto</a></li>
+  <li><a href="#estado-del-arte" id="toc-estado-del-arte" class="nav-link" data-scroll-target="#estado-del-arte">6. Estado del arte</a></li>
+  <li><a href="#marco-teórico" id="toc-marco-teórico" class="nav-link" data-scroll-target="#marco-teórico">7. Marco teórico</a></li>
+  <li><a href="#metodología" id="toc-metodología" class="nav-link" data-scroll-target="#metodología">8. Metodología</a></li>
+  <li><a href="#cronograma" id="toc-cronograma" class="nav-link" data-scroll-target="#cronograma">9. Cronograma</a></li>
+  <li><a href="#contacto" id="toc-contacto" class="nav-link" data-scroll-target="#contacto">Contacto</a></li>
+  <li><a href="#referencias" id="toc-referencias" class="nav-link" data-scroll-target="#referencias">Referencias</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Robot aprendiz con errores planeados para aprender a depurar en primaria baja</h1>
+<p class="subtitle lead">Propuesta de tesis · Maestría en Sistemas Computacionales</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Manuel Alejandro Lagunas Aragón</strong><br>
+Tecnológico Nacional de México / Instituto Tecnológico de Apizaco, Tlaxcala, México</p>
+<p><strong>Comité de tesis:</strong> Dra. Yesenia Nohemí González Meneses (directora) · Mtro. Eduardo Sánchez Lucero (codirector) · Dra. Blanca Estela Pedroza Méndez (tutora) · Dr.&nbsp;José Crispín Hernández Hernández (revisor)</p>
+<p><strong>Línea de investigación:</strong> Investigación, desarrollo y aplicación de tecnologías inteligentes · <strong>Pronaces:</strong> Educación</p>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>Esta página resume, capítulo por capítulo, la propuesta de tesis. La propuesta completa está disponible a solicitud del autor.</p>
+</div>
+</div>
+</div>
+<section id="la-propuesta-en-un-vistazo" class="level2">
+<h2 class="anchored" data-anchor-id="la-propuesta-en-un-vistazo">La propuesta en un vistazo</h2>
+<p>Los robots que hoy se usan para enseñar programación en los primeros grados de primaria obedecen al niño al pie de la letra: si el programa falla, el error siempre es del niño. Esta propuesta invierte la relación. El niño, de 1.º a 3.º de primaria, se convierte en maestro de un robot aprendiz (Reachy Mini) al que enseña con tarjetas, y el robot se equivoca a propósito en algunos programas para que el niño encuentre y corrija el error, es decir, para que <strong>depure</strong> (localice y corrija errores en un programa). La tesis tiene un aporte doble: un sistema autónomo que inserta errores planeados y detecta la corrección, y evidencia sobre si esos errores mejoran la depuración frente al mismo robot sin errores.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>Esquema del problema de investigación</figcaption>
+<p><img src="figuras/fig-esquema-problema.png" class="img-fluid figure-img" alt="Esquema en tres niveles. Arriba, la propuesta: el docente da una mini-lección; el niño enseña con tarjetas, el robot ejecuta con un error planeado, el niño lo detecta y corrige, y el robot aprende lo corregido; el ciclo se repite. En medio, el sistema computacional en Reachy Mini con cinco módulos: registro, visión de tarjetas, catálogo de errores, detección de la corrección y regla de apoyo. Abajo, la evaluación pedagógica y la evaluación técnica."></p>
+</figure>
+</div>
+<p><em>Nota.</em> Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.</p>
+</section>
+<section id="planteamiento-del-problema" class="level2">
+<h2 class="anchored" data-anchor-id="planteamiento-del-problema">1. Planteamiento del problema</h2>
+<p>Los robots sociales ya llegan al aula como tutores, asistentes, pares o aprendices. Una revisión de 101 artículos encontró ganancias cognitivas y afectivas con robots en educación <span class="citation" data-cites="belpaemeSocialRobotsEducation2018">(<a href="#ref-belpaemeSocialRobotsEducation2018" role="doc-biblioref">Belpaeme et&nbsp;al., 2018, pp. 1, 3-4</a>)</span>, y un metaanálisis reciente encontró que el robot funciona mejor como co-docente (<em>d</em> = 0.88) que como sustituto del profesor (<em>d</em> = −0.06) <span class="citation" data-cites="dewinterSocialRobotsMetaanalysis2026">(<a href="#ref-dewinterSocialRobotsMetaanalysis2026" role="doc-biblioref">De Winter et&nbsp;al., 2026, p. 5</a>)</span>. Sin embargo, solo el 9 % de los trabajos revisados por <span class="citation" data-cites="belpaemeSocialRobotsEducation2018">Belpaeme et&nbsp;al. (<a href="#ref-belpaemeSocialRobotsEducation2018" role="doc-biblioref">2018, p. 6</a>)</span> daban al robot el papel de par o novato.</p>
+<p>Por otro lado, enseñar ayuda a aprender, sobre todo cuando el aprendiz obliga al tutor a revisar lo que sabe <span class="citation" data-cites="roscoeUnderstandingTutorLearning2007">(<a href="#ref-roscoeUnderstandingTutorLearning2007" role="doc-biblioref">Roscoe y Chi, 2007, p. 560</a>)</span>. De ahí surgieron los agentes y robots enseñables, y el <strong>efecto protegido</strong>: los alumnos se esfuerzan más por aprender para su agente que para sí mismos <span class="citation" data-cites="chaseTeachableAgentsProtege2009">(<a href="#ref-chaseTeachableAgentsProtege2009" role="doc-biblioref">Chase et&nbsp;al., 2009, p. 334</a>)</span>. Con niños de 6 a 9 años ya hay robots aprendices que se equivocan a propósito en la escritura y la lectura <span class="citation" data-cites="hoodWhenChildrenTeach2015 chandraChildrenTeachHandwriting2020">(<a href="#ref-chandraChildrenTeachHandwriting2020" role="doc-biblioref">Chandra et&nbsp;al., 2019</a>; <a href="#ref-hoodWhenChildrenTeach2015" role="doc-biblioref">Hood et&nbsp;al., 2015, pp. 83-84</a>)</span>.</p>
+<p>En la enseñanza temprana de la programación, en cambio, el robot es una máquina que obedece y no se equivoca por iniciativa propia, así que el niño solo depura sus propios errores. Son dos líneas de investigación que casi no se han cruzado y, hasta donde alcanzó la revisión del autor, no hay estudios sobre niños de 6 a 9 años que enseñen programación a un robot que se equivoca <em>ex profeso</em>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>Cómo se construye el planteamiento: dos líneas de investigación y el cruce que falta</figcaption>
+<p><img src="figuras/fig-arbol-argumento.png" class="img-fluid figure-img" alt="Diagrama en forma de árbol evolutivo, con un eje de tiempo no a escala a la izquierda (siglo I y 1980, 2005 a 2025, hoy) y un icono en cada caja. Abajo, el contexto: el problema en el aula (párrafo 1) y los robots sociales en el aula (párrafo 2). Encima, dos ancestros comunes: aprender enseñando (párrafo 3), del que salen los robots aprendices (párrafo 4) y los agentes enseñables (párrafo 5), con el rasgo de que el aprendiz se equivoca; y el construccionismo (párrafo 6), del que sale el pensamiento computacional temprano, con el rasgo de que el robot solo obedece. Arriba, unidas por líneas punteadas, la propuesta del párrafo 7: un robot aprendiz con errores planeados al que niños de 1.º a 3.º enseñan programación, el cruce sin estudios en las bases revisadas."></p>
+</figure>
+</div>
+<p><em>Nota.</em> Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.</p>
+</section>
+<section id="objetivos" class="level2">
+<h2 class="anchored" data-anchor-id="objetivos">2. Objetivos</h2>
+<p><strong>Objetivo general.</strong> Desarrollar un robot aprendiz sobre Reachy Mini, al que alumnos de 1.º a 3.º de primaria enseñan lógica de programación con tarjetas tangibles, capaz de cometer errores planeados y de detectar cuándo lo corrigen, y evaluar su desempeño técnico y el efecto de esos errores en la depuración frente al mismo robot sin errores.</p>
+<p><strong>Objetivos específicos, en resumen:</strong></p>
+<ol type="1">
+<li><strong>Diseñar</strong> las tarjetas, el catálogo de errores planeados (omitir, agregar o invertir un paso), la regla de apoyo y la tarea de depuración en papel.</li>
+<li><strong>Implementar</strong> el sistema para Reachy Mini: reconocimiento de tarjetas por visión, inserción de errores, ejecución en pantalla, detección de la corrección y registro de eventos.</li>
+<li><strong>Evaluar</strong> el desempeño técnico del sistema en laboratorio y en el aula, frente a un criterio de aceptación.</li>
+<li><strong>Comparar</strong> la depuración de los alumnos al cierre de cada sesión entre la condición con errores y la condición sin errores.</li>
+<li><strong>Comparar</strong>, de manera exploratoria, el compromiso de los alumnos entre condiciones y describir las señales de frustración.</li>
+</ol>
+</section>
+<section id="preguntas-e-hipótesis" class="level2">
+<h2 class="anchored" data-anchor-id="preguntas-e-hipótesis">3. Preguntas e hipótesis</h2>
+<ul>
+<li><strong>P1 (técnica).</strong> ¿Con qué precisión reconoce el sistema las tarjetas y detecta las correcciones, cómo funciona la regla de apoyo y qué tan robusto es? Se juzga contra un criterio de aceptación, sin hipótesis.</li>
+<li><strong>P2 (principal).</strong> ¿Difiere el desempeño en la tarea de depuración al cierre de la sesión cuando los alumnos enseñan a un robot que se equivoca a propósito y cuando le enseñan al mismo robot sin errores?
+<ul>
+<li><strong>H₁:</strong> el puntaje es mayor después de la condición con errores (<em>μ</em><sub>D</sub> &gt; 0). Es la única hipótesis confirmatoria.</li>
+</ul></li>
+<li><strong>P3 (exploratoria).</strong> ¿Difiere el compromiso de los alumnos durante la interacción entre ambas condiciones?
+<ul>
+<li><strong>H₂:</strong> la aceptación del reto opcional al final de la sesión es mayor después de la condición con errores.</li>
+</ul></li>
+</ul>
+</section>
+<section id="justificación" class="level2">
+<h2 class="anchored" data-anchor-id="justificación">4. Justificación</h2>
+<p>La investigación sobre aprender enseñando se ha hecho sobre todo con estudiantes mayores, y los estudios de campo con robots en primaria suelen trabajar con niños de 10 a 12 años <span class="citation" data-cites="wooUseSocialRobots2021">(<a href="#ref-wooUseSocialRobots2021" role="doc-biblioref">Woo et&nbsp;al., 2021, p. 6</a>)</span>. Esta propuesta se ocupa de niños más pequeños y aísla un solo mecanismo, el <strong>error del aprendiz</strong>: no compara enseñar contra no enseñar, sino enseñar a un robot que se equivoca contra enseñar al mismo robot sin errores. Además:</p>
+<ul>
+<li>Los niños enseñan con <strong>tarjetas tangibles</strong>, para no depender del reconocimiento de voz ni de la lectura fluida.</li>
+<li>El robot <strong>no sustituye al docente</strong>: una mini-lección precede la sesión con el robot.</li>
+<li>El sistema es <strong>autónomo</strong>, no teleoperado, y sus registros permiten auditar su funcionamiento.</li>
+<li>Se diseña una <strong>tarea de depuración propia</strong>, porque una prueba estandarizada para estas edades mostró efecto techo en depuración: el 87 % acertó desde el inicio <span class="citation" data-cites="relkinLearningCodeAcquisition2021">(<a href="#ref-relkinLearningCodeAcquisition2021" role="doc-biblioref">Relkin et&nbsp;al., 2021, p. 9</a>)</span>.</li>
+<li>El proyecto es <strong>viable</strong> en los plazos de la maestría: usa una plataforma comercial, errores fijos y una regla de apoyo sencilla.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>Argumentos que justifican la investigación</figcaption>
+<p><img src="figuras/fig-justificacion.png" class="img-fluid figure-img" alt="Infografía con seis tarjetas y una banda inferior. 1, conveniencia: vacío de edad en aprender enseñando, estudiado sobre todo con tutores mayores. 2, conveniencia: vacío de edad y de rol en la robótica social; estudios con niños de 10 a 12 años, robot aprendiz solo en lectura y escritura y, en México, robot instructor con alumnos de 3.º a 6.º. 3, valor teórico: el error del aprendiz como variable comparada. 4, implicaciones prácticas: tarjetas tangibles, robot físico, mini-lección del docente y errores fijos con regla sencilla. 5, aporte computacional: visión de tarjetas, catálogo de errores, detección de la corrección y registro para evaluación técnica. 6, viabilidad: plataforma comercial, conceptos acotados, diseño intrasujeto breve y plan con los docentes. Banda inferior: vacío que se atiende, niños de 6 a 9 años que enseñan lógica de programación a un robot que se equivoca a propósito."></p>
+</figure>
+</div>
+<p><em>Nota.</em> Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.</p>
+</section>
+<section id="impacto" class="level2">
+<h2 class="anchored" data-anchor-id="impacto">5. Impacto</h2>
+<ul>
+<li><strong>Científico:</strong> evidencia sobre el efecto de los errores planeados en la depuración. El resultado vale aunque la hipótesis no se sostenga, porque indicaría que a estas edades los errores necesitan otro apoyo o que el efecto es demasiado pequeño para detectarlo con esta muestra.</li>
+<li><strong>Tecnológico:</strong> un sistema modular para Reachy Mini, cuyo software es de código abierto <span class="citation" data-cites="wolfReachyMini2025">(<a href="#ref-wolfReachyMini2025" role="doc-biblioref">Wolf y Lapeyre, 2025</a>)</span>, con el catálogo de errores y el diseño de las tarjetas en un repositorio público.</li>
+<li><strong>Educativo:</strong> los niños practican la depuración desde el rol de maestros, en ambas condiciones gracias al diseño intrasujeto.</li>
+</ul>
+</section>
+<section id="estado-del-arte" class="level2">
+<h2 class="anchored" data-anchor-id="estado-del-arte">6. Estado del arte</h2>
+<p>La revisión, narrativa y con búsquedas documentadas, abarcó cuatro ejes: robots aprendices con niños, errores del robot, aprender enseñando programación, y depuración en primaria baja. Tres acuerdos destacan: los niños de 6 a 9 años pueden ser tutores de un robot y corregir sus errores en lectura y escritura; los errores del robot se diseñan para imitar los errores reales de los niños; y la depuración puede enseñarse desde preescolar. También hay tensiones: en un estudio, los errores del robot se asociaron con más enseñanza y más aprendizaje <span class="citation" data-cites="bowman-smithTeachingSocialRobots2025">(<a href="#ref-bowman-smithTeachingSocialRobots2025" role="doc-biblioref">Bowman-Smith et&nbsp;al., 2025, pp. 7-8</a>)</span>, pero en otro resultaron neutros <span class="citation" data-cites="ceranicItsLeviOsaNot2025">(<a href="#ref-ceranicItsLeviOsaNot2025" role="doc-biblioref">Ceranic et&nbsp;al., 2025, p. 144</a>)</span>. Con agentes en programación, la evidencia viene casi solo de universitarios, y con ChatGPT como aprendiz la corrección de errores apenas mejoró, probablemente porque el modelo tiende a producir código correcto <span class="citation" data-cites="chenLearningbyteachingChatGPTEffect2024">(<a href="#ref-chenLearningbyteachingChatGPTEffect2024" role="doc-biblioref">Chen et&nbsp;al., 2024, pp. 1, 9</a>)</span>.</p>
+<p><strong>El vacío:</strong> en las bases revisadas, ningún estudio reúne robot aprendiz, errores planeados y programación con niños de primaria baja. Hay además vacíos de método: pruebas de depuración con efecto techo, sesiones únicas, robots teleoperados y baja potencia estadística.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>Estudios revisados según los tres temas que reúnen</figcaption>
+<p><img src="figuras/fig-vacio-estado-arte.png" class="img-fluid figure-img" alt="Diagrama de tres conjuntos: robot o agente aprendiz, errores del robot, y programación o pensamiento computacional. En la intersección de robot aprendiz y errores están Tanaka y Matsuzoe, Hood, Yadollahi, Chandra, Ceranic y Bowman-Smith, en lectura, escritura y otros dominios. En robot aprendiz y programación están Jin, Chen 2024 y Gordon, sin errores planeados. En errores y programación está Stower y Kappas, con un robot que no es aprendiz. Solo en programación están los estudios de depuración, incluidos los de la región. La intersección de los tres temas solo contiene esta propuesta, con niños de 6 a 9 años."></p>
+</figure>
+</div>
+<p><em>Nota.</em> Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.</p>
+</section>
+<section id="marco-teórico" class="level2">
+<h2 class="anchored" data-anchor-id="marco-teórico">7. Marco teórico</h2>
+<p>La propuesta se apoya en cinco ideas:</p>
+<ul>
+<li><strong>Aprender enseñando:</strong> el beneficio crece de prepararse a explicar y de explicar a interactuar con el aprendiz <span class="citation" data-cites="barghCognitiveBenefitsTeaching1980">(<a href="#ref-barghCognitiveBenefitsTeaching1980" role="doc-biblioref">Bargh y Schul, 1980, p. 594</a>)</span>.</li>
+<li><strong>Retroalimentación recursiva:</strong> el aprendiz actúa solo con lo que se le enseñó, así que su desempeño refleja la enseñanza <span class="citation" data-cites="okitaLearningTeachingHuman2013">(<a href="#ref-okitaLearningTeachingHuman2013" role="doc-biblioref">Okita y Schwartz, 2013, p. 376</a>)</span>. En la propuesta, el robot ejecuta el programa frente al niño.</li>
+<li><strong>Efecto protegido:</strong> la culpa del error se comparte con el agente, lo que funciona como amortiguador del ego <span class="citation" data-cites="chaseTeachableAgentsProtege2009">(<a href="#ref-chaseTeachableAgentsProtege2009" role="doc-biblioref">Chase et&nbsp;al., 2009, p. 349</a>)</span>.</li>
+<li><strong>Aprender de los errores:</strong> equivocarse y recibir retroalimentación correctiva mejora el recuerdo <span class="citation" data-cites="metcalfeLearningErrors2017">(<a href="#ref-metcalfeLearningErrors2017" role="doc-biblioref">Metcalfe, 2017, p. 468</a>)</span>, y observar o criticar los errores de otros también puede preparar el aprendizaje <span class="citation" data-cites="kapurExaminingProductiveFailure2016">(<a href="#ref-kapurExaminingProductiveFailure2016" role="doc-biblioref">Kapur, 2016</a>)</span>.</li>
+<li><strong>Depuración:</strong> averiguar dónde está el error y cómo corregirlo <span class="citation" data-cites="mccauleyDebuggingReviewLiterature2008">(<a href="#ref-mccauleyDebuggingReviewLiterature2008" role="doc-biblioref">McCauley et&nbsp;al., 2008, p. 68</a>)</span>. Los errores faltantes, sobrantes y mal colocados sustentan el catálogo de errores del robot: omitir, agregar e invertir un paso.</li>
+</ul>
+<p>El error del robot se interpreta como un <strong>ejemplo erróneo que el niño evalúa</strong> durante la práctica, después de la mini-lección.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>Ubicación del error del robot frente a tres líneas de investigación sobre el aprendizaje a partir de errores</figcaption>
+<p><img src="figuras/fig-ubicacion-error.png" class="img-fluid figure-img" alt="Tabla visual con cuatro columnas: fracaso productivo (Kapur, 2016), fracaso vicario (Hartmann et al., 2022), ejemplos erróneos (Adams et al., 2014) y, resaltado, el error del robot de esta propuesta. Cuatro filas comparan quién se equivoca, cuándo, qué hace el niño y qué diseño es. El error del robot lo comete el robot aprendiz, después de la mini-lección; el niño lo detecta y lo corrige, en un diseño de éxito productivo con un ejemplo erróneo. Coincide con el fracaso vicario en que el error es ajeno y con los ejemplos erróneos en las cuatro filas. Una banda inferior contrasta la advertencia de Metcalfe (2017, p. 471), en la que un error presentado por otro y estudiado como respuesta perjudica el recuerdo, con esta propuesta, en la que el niño compara el error con lo que quería enseñar, lo rechaza y lo corrige."></p>
+</figure>
+</div>
+<p><em>Nota.</em> Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.</p>
+</section>
+<section id="metodología" class="level2">
+<h2 class="anchored" data-anchor-id="metodología">8. Metodología</h2>
+<p>El trabajo sigue la <strong>ciencia del diseño</strong> <span class="citation" data-cites="peffersDesignScienceResearch2007">(<a href="#ref-peffersDesignScienceResearch2007" role="doc-biblioref">Peffers et&nbsp;al., 2007</a>)</span>: construir el artefacto, el robot aprendiz, y evaluarlo en dos frentes, técnico y con alumnos.</p>
+<ul>
+<li><strong>Paso 1, diseño pedagógico:</strong> tarjetas con flechas, cuatro retos, catálogo de errores, regla de apoyo y cuatro formas paralelas de la tarea en papel.</li>
+<li><strong>Paso 2, desarrollo del sistema:</strong> seis módulos (visión, gestor de la interacción, inserción de errores, ejecución en pantalla, detección de la corrección y registro), en 12 ciclos de dos semanas inspirados en Scrum. El sistema se congela el 27 de agosto de 2027.</li>
+<li><strong>Paso 3, evaluación técnica:</strong> al menos 95 % de lectura y detección correctas en laboratorio y 90 % en el aula, sin sesiones interrumpidas por fallas.</li>
+<li><strong>Paso 4, estudio con alumnos:</strong> entre 25 y 35 niños de 1.º a 3.º, en un diseño <strong>intrasujeto contrabalanceado</strong>: cada niño vive las dos condiciones en cuatro sesiones individuales, en orden ESSE o SEES asignado al azar. Al cierre de cada sesión resuelve una tarea de depuración en papel (0 a 8 puntos), calificada a ciegas.</li>
+<li><strong>Paso 5, análisis:</strong> prueba <em>t</em> para muestras relacionadas (una cola, α = .05), con Wilcoxon y un modelo mixto como comprobaciones. Con 25 a 35 alumnos, el diseño detecta efectos de <em>d</em><sub>z</sub> = 0.51 a 0.43 o mayores.</li>
+</ul>
+<p><strong>Ética:</strong> consentimiento de las familias y asentimiento de cada niño en cada sesión; las sesiones las conduce un asistente con guion; el sistema no guarda imágenes de los niños, solo eventos con un código anónimo; al final se explica a los niños que el robot se equivocaba a propósito.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>Pasos de la metodología según el proceso de investigación en ciencia del diseño</figcaption>
+<p><img src="figuras/fig-metodologia.png" class="img-fluid figure-img" alt="Diagrama del proceso de investigación en ciencia del diseño. Arriba, seis actividades: problema, objetivos, diseño y desarrollo, demostración, evaluación y comunicación. Debajo, los pasos de la tesis: los capítulos 1 a 3 cubren el problema y los objetivos; el Paso 1, diseño pedagógico (OE1), y el Paso 2, desarrollo del sistema en ciclos de trabajo (OE2), corresponden a diseño y desarrollo; los pilotos de la tarea en papel (mayo a junio de 2027) y del sistema (septiembre de 2027) son la demostración; el Paso 3, evaluación técnica con criterio de aceptación (OE3, P1), y los Pasos 4 y 5, estudio con alumnos ESSE y SEES y análisis (OE4 y OE5), son la evaluación; la tesis es la comunicación. Flechas punteadas indican que, si los pilotos o la evaluación técnica fallan, se regresa al diseño y desarrollo. Se marca el congelado del sistema el 27 de agosto de 2027."></p>
+</figure>
+</div>
+<p><em>Nota.</em> Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>Secuencias de condiciones por niño y estructura de cada sesión</figcaption>
+<p><img src="figuras/fig-sesiones.png" class="img-fluid figure-img" alt="Diagrama en dos partes. Arriba, dos filas con cuatro semanas: el grupo 1 sigue la secuencia con errores, sin errores, sin errores, con errores; el grupo 2, sin errores, con errores, con errores, sin errores. Cada niño se asigna al azar a una secuencia, estratificando por grado, y cada condición aparece dos veces por niño. Abajo, una barra con la estructura de una sesión de 25 minutos o menos: mini-lección grupal del docente de unos 5 minutos, interacción individual con el robot de unos 15 minutos, tarea de depuración en papel de unos 5 minutos y reto opcional de hasta 2 minutos."></p>
+</figure>
+</div>
+<p><em>Nota.</em> Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.</p>
+</section>
+<section id="cronograma" class="level2">
+<h2 class="anchored" data-anchor-id="cronograma">9. Cronograma</h2>
+<p>El trabajo va de noviembre de 2026 a mayo de 2028. Los hitos principales son: propuesta entregada (11 de diciembre de 2026), sistema congelado (27 de agosto de 2027), cuatro sesiones con alumnos (octubre de 2027), borrador completo a la directora (3 de marzo de 2028) y tesis lista (30 de abril de 2028).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>Cronograma de la tesis, de noviembre de 2026 a mayo de 2028</figcaption>
+<p><img src="figuras/cronograma-completo.png" class="img-fluid figure-img" alt="Diagrama de Gantt con las fases de la tesis: propuesta, preparación, desarrollo, intervención, análisis, escritura, y estancia y artículos, de noviembre de 2026 a mayo de 2028."></p>
+</figure>
+</div>
+<p><em>Nota.</em> Elaboración propia. Las ideas y el diseño son del autor; el código en Python que genera la figura se escribió con apoyo de Claude (Anthropic, 2026), siguiendo sus instrucciones.</p>
+</section>
+<section id="contacto" class="level2">
+<h2 class="anchored" data-anchor-id="contacto">Contacto</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Correo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Manuel Alejandro Lagunas Aragón (autor)</td>
+<td>m26370008@apizaco.tecnm.mx</td>
+</tr>
+<tr class="even">
+<td>Dra. Yesenia Nohemí González Meneses (directora)</td>
+<td>yesenia.gm@apizaco.tecnm.mx</td>
+</tr>
+<tr class="odd">
+<td>Mtro. Eduardo Sánchez Lucero (codirector)</td>
+<td>eduardo.sl@apizaco.tecnm.mx</td>
+</tr>
+<tr class="even">
+<td>Dra. Blanca Estela Pedroza Méndez (tutora)</td>
+<td>blanca.pm@apizaco.tecnm.mx</td>
+</tr>
+<tr class="odd">
+<td>Dr.&nbsp;José Crispín Hernández Hernández (revisor)</td>
+<td>crispin.hh@apizaco.tecnm.mx</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="referencias" class="level2">
+<h2 class="anchored" data-anchor-id="referencias">Referencias</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-barghCognitiveBenefitsTeaching1980" class="csl-entry" role="listitem">
+Bargh, J. A. y Schul, Y. (1980). On the cognitive benefits of teaching. <em>Journal of Educational Psychology</em>, <em>72</em>(5), 593-604. <a href="https://doi.org/10.1037/0022-0663.72.5.593">https://doi.org/10.1037/0022-0663.72.5.593</a>
+</div>
+<div id="ref-belpaemeSocialRobotsEducation2018" class="csl-entry" role="listitem">
+Belpaeme, T., Kennedy, J., Ramachandran, A., Scassellati, B. y Tanaka, F. (2018). Social robots for education: <span>A</span> review. <em>Science Robotics</em>, <em>3</em>(21), eaat5954. <a href="https://doi.org/10.1126/scirobotics.aat5954">https://doi.org/10.1126/scirobotics.aat5954</a>
+</div>
+<div id="ref-bowman-smithTeachingSocialRobots2025" class="csl-entry" role="listitem">
+Bowman-Smith, C. K., Aitken, C., Mahenthiran, T., Law, E. y Nilsen, E. S. (2025). Teaching social robots: <span>The</span> effect of robot mistakes on children’s learning-through-teaching. <em>Frontiers in Developmental Psychology</em>, <em>3</em>, 1526486. <a href="https://doi.org/10.3389/fdpys.2025.1526486">https://doi.org/10.3389/fdpys.2025.1526486</a>
+</div>
+<div id="ref-ceranicItsLeviOsaNot2025" class="csl-entry" role="listitem">
+Ceranic, H. K., Patel, D. D., Rosén, J. y Geiskkovitch, D. Y. (2025). It’s <span>LeviOsa</span>, not <span>LevioSA</span>: <span>How</span> intentional robot mistakes can impact children’s reading skills. <em>Proceedings of the 13th <span>International Conference</span> on <span>Human-Agent Interaction</span></em>, 141-147. <a href="https://doi.org/10.1145/3765766.3765796">https://doi.org/10.1145/3765766.3765796</a>
+</div>
+<div id="ref-chandraChildrenTeachHandwriting2020" class="csl-entry" role="listitem">
+Chandra, S., Dillenbourg, P. y Paiva, A. (2019). Children teach handwriting to a social robot with different learning competencies. <em>International Journal of Social Robotics</em>. Advance online publication. <a href="https://doi.org/10.1007/s12369-019-00589-w">https://doi.org/10.1007/s12369-019-00589-w</a>
+</div>
+<div id="ref-chaseTeachableAgentsProtege2009" class="csl-entry" role="listitem">
+Chase, C. C., Chin, D. B., Oppezzo, M. A. y Schwartz, D. L. (2009). Teachable agents and the protégé effect: <span>Increasing</span> the effort towards learning. <em>Journal of Science Education and Technology</em>, <em>18</em>(4), 334-352. <a href="https://doi.org/10.1007/s10956-009-9180-4">https://doi.org/10.1007/s10956-009-9180-4</a>
+</div>
+<div id="ref-chenLearningbyteachingChatGPTEffect2024" class="csl-entry" role="listitem">
+Chen, A., Wei, Y., Le, H. y Zhang, Y. (2024). <em>Learning-by-teaching with <span>ChatGPT</span>: <span>The</span> effect of teachable <span>ChatGPT</span> agent on programming education</em> (arXiv:2412.15226). arXiv. <a href="https://doi.org/10.48550/ARXIV.2412.15226">https://doi.org/10.48550/ARXIV.2412.15226</a>
+</div>
+<div id="ref-dewinterSocialRobotsMetaanalysis2026" class="csl-entry" role="listitem">
+De Winter, J. C. F., Dodou, D., Moorlag, F. y Broekens, J. (2026). Social robots: <span>A</span> meta-analysis of learning outcomes. <em>Frontiers in Robotics and AI</em>, <em>12</em>, 1735198. <a href="https://doi.org/10.3389/frobt.2025.1735198">https://doi.org/10.3389/frobt.2025.1735198</a>
+</div>
+<div id="ref-hoodWhenChildrenTeach2015" class="csl-entry" role="listitem">
+Hood, D., Lemaignan, S. y Dillenbourg, P. (2015). When children teach a robot to write: <span>An</span> autonomous teachable humanoid which uses simulated handwriting. <em>Proceedings of the <span>Tenth Annual ACM</span>/<span>IEEE International Conference</span> on <span>Human-Robot Interaction</span></em>, 83-90. <a href="https://doi.org/10.1145/2696454.2696479">https://doi.org/10.1145/2696454.2696479</a>
+</div>
+<div id="ref-kapurExaminingProductiveFailure2016" class="csl-entry" role="listitem">
+Kapur, M. (2016). Examining productive failure, productive success, unproductive failure, and unproductive success in learning. <em>Educational Psychologist</em>, 1-11. <a href="https://doi.org/10.1080/00461520.2016.1155457">https://doi.org/10.1080/00461520.2016.1155457</a> (Advance online publication)
+</div>
+<div id="ref-mccauleyDebuggingReviewLiterature2008" class="csl-entry" role="listitem">
+McCauley, R., Fitzgerald, S., Lewandowski, G., Murphy, L., Simon, B., Thomas, L. y Zander, C. (2008). Debugging: a review of the literature from an educational perspective. <em>Computer Science Education</em>, <em>18</em>(2), 67-92. <a href="https://doi.org/10.1080/08993400802114581">https://doi.org/10.1080/08993400802114581</a>
+</div>
+<div id="ref-metcalfeLearningErrors2017" class="csl-entry" role="listitem">
+Metcalfe, J. (2017). Learning from errors. <em>Annual Review of Psychology</em>, <em>68</em>(1), 465-489. <a href="https://doi.org/10.1146/annurev-psych-010416-044022">https://doi.org/10.1146/annurev-psych-010416-044022</a>
+</div>
+<div id="ref-okitaLearningTeachingHuman2013" class="csl-entry" role="listitem">
+Okita, S. Y. y Schwartz, D. L. (2013). Learning by teaching human pupils and teachable agents: <span>The</span> importance of recursive feedback. <em>Journal of the Learning Sciences</em>, <em>22</em>(3), 375-412. <a href="https://doi.org/10.1080/10508406.2013.807263">https://doi.org/10.1080/10508406.2013.807263</a>
+</div>
+<div id="ref-peffersDesignScienceResearch2007" class="csl-entry" role="listitem">
+Peffers, K., Tuunanen, T., Rothenberger, M. A. y Chatterjee, S. (2007). A design science research methodology for information systems research. <em>Journal of Management Information Systems</em>, <em>24</em>(3), 45-77. <a href="https://doi.org/10.2753/MIS0742-1222240302">https://doi.org/10.2753/MIS0742-1222240302</a>
+</div>
+<div id="ref-relkinLearningCodeAcquisition2021" class="csl-entry" role="listitem">
+Relkin, E., De Ruiter, L. E. y Bers, M. U. (2021). Learning to code and the acquisition of computational thinking by young children. <em>Computers &amp; Education</em>, <em>169</em>, 104222. <a href="https://doi.org/10.1016/j.compedu.2021.104222">https://doi.org/10.1016/j.compedu.2021.104222</a>
+</div>
+<div id="ref-roscoeUnderstandingTutorLearning2007" class="csl-entry" role="listitem">
+Roscoe, R. D. y Chi, M. T. H. (2007). Understanding tutor learning: <span>Knowledge</span>-building and knowledge-telling in peer tutors’ explanations and questions. <em>Review of Educational Research</em>, <em>77</em>(4), 534-574. <a href="https://doi.org/10.3102/0034654307309920">https://doi.org/10.3102/0034654307309920</a>
+</div>
+<div id="ref-wolfReachyMini2025" class="csl-entry" role="listitem">
+Wolf, T. y Lapeyre, M. (2025, 9 de julio). <em>Reachy <span>Mini</span>: <span>The</span> open-source robot for today’s and tomorrow’s <span>AI</span> builders</em>. Hugging Face. <a href="https://huggingface.co/blog/reachy-mini">https://huggingface.co/blog/reachy-mini</a>
+</div>
+<div id="ref-wooUseSocialRobots2021" class="csl-entry" role="listitem">
+Woo, H., LeTendre, G. K., Pham-Shouse, T. y Xiong, Y. (2021). The use of social robots in classrooms: <span>A</span> review of field-based studies. <em>Educational Research Review</em>, <em>33</em>, 100388. <a href="https://doi.org/10.1016/j.edurev.2021.100388">https://doi.org/10.1016/j.edurev.2021.100388</a>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
